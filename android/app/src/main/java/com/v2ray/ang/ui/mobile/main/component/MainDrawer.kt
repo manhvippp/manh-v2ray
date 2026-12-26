@@ -65,7 +65,6 @@ enum class MainDestination(@DrawableRes val iconRes: Int, @StringRes val labelRe
 }
 
 internal val primaryDrawerItems = listOf(
-    MainDestination.Account,
     MainDestination.Subscriptions,
     MainDestination.ChangeAddress,
     MainDestination.PerAppProxy,

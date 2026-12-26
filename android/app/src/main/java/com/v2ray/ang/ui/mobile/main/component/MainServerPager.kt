@@ -449,14 +449,7 @@ private fun ServerListItem(
                     enter = expandHorizontally() + scaleIn(bouncy(), initialScale = 0.2f),
                     exit = shrinkHorizontally() + fadeOut()
                 ) {
-                    Icon(
-                        painterResource(R.drawable.ic_stat_proxy),
-                        contentDescription = null,
-                        tint = scheme.secondary,
-                        modifier = Modifier
-                            .padding(end = 6.dp)
-                            .size(22.dp)
-                    )
+                    androidx.compose.foundation.Image(painterResource(R.drawable.neko_logo), contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(24.dp))
                 }
                 if (!isSelected && row.subscriptionBadge.isNotBlank()) {
                     PixelTag(
@@ -565,13 +558,6 @@ private fun EmptyServerList(onImportClipboard: () -> Unit, onSignIn: () -> Unit,
         PixelButton(onClick = onImportClipboard, color = LocalPixelColors.current.mint, modifier = Modifier.tourSpot(TourSpot.Paste)) {
             Icon(painterResource(R.drawable.ic_copy), contentDescription = null, modifier = Modifier.size(24.dp))
             Text(stringResource(R.string.main_empty_paste))
-        }
-        val account by NekoAccount.state.collectAsStateWithLifecycle()
-        if (account?.ended != false) {
-            PixelButton(onClick = onSignIn, color = LocalPixelColors.current.gold) {
-                Icon(painterResource(R.drawable.ic_account_24dp), contentDescription = null, modifier = Modifier.size(24.dp))
-                Text(stringResource(R.string.account_sign_in_neko))
-            }
         }
     }
 }

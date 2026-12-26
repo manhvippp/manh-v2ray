@@ -68,7 +68,7 @@ fun SiteIcon(host: String, tint: Color, size: Dp, modifier: Modifier = Modifier)
             modifier = modifier.size(size)
         )
     } else {
-        Icon(painterResource(R.drawable.ic_stat_proxy), contentDescription = null, tint = tint, modifier = modifier.size(size))
+        androidx.compose.foundation.Image(painterResource(R.drawable.neko_logo), contentDescription = null, modifier = modifier.size(size))
     }
 }
 

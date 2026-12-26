@@ -228,9 +228,7 @@ private fun SoundToggle() {
 @Composable
 private fun StatusLamp(isRunning: Boolean) {
     val pixel = LocalPixelColors.current
-    val blinking = spriteFrame(2600, 140, 900, 140) % 2 == 1
     val raised = spriteFrame(700, 700) == 1
-    val awake = isRunning && !blinking
     val fill by animateColorAsState(if (isRunning) pixel.mint else MaterialTheme.colorScheme.surfaceVariant, tween(300), label = "lamp")
     val hop = remember { Animatable(0f) }
     LaunchedEffect(isRunning) {
@@ -247,13 +245,6 @@ private fun StatusLamp(isRunning: Boolean) {
             .border(pixelBorder()),
         contentAlignment = Alignment.Center
     ) {
-        Icon(
-            painterResource(if (awake) R.drawable.ic_stat_proxy else R.drawable.ic_stat_name),
-            contentDescription = null,
-            tint = if (isRunning) pixel.onAccent else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .offset(y = if (raised) (-1).dp else 1.dp)
-                .size(28.dp)
-        )
+        androidx.compose.foundation.Image(painterResource(R.drawable.neko_logo), contentDescription = null, modifier = Modifier.offset(y = if (raised) (-1).dp else 1.dp).size(38.dp))
     }
 }

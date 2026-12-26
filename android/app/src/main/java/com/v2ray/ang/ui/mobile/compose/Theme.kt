@@ -43,7 +43,7 @@ import kotlinx.coroutines.flow.asStateFlow
 // Palette of the pixel look: cream windows with plum ink by day, midnight blue windows by night.
 private val Ink = Color(0xFF3B2A4A)
 private val Cream = Color(0xFFFFF7E3)
-private val Gold = Color(0xFFA6DAFF)
+private val Gold = Color(0xFF7CC4FF)
 private val Pink = Color(0xFFFF9CC2)
 private val Mint = Color(0xFF6FF0B4)
 private val OnAccent = Color(0xFF10233F)
@@ -65,24 +65,24 @@ private val LightColor = lightColorScheme(
     errorContainer = Color(0xFFFFD5D5),
     onError = Cream,
     onErrorContainer = Color(0xFF4A0A14),
-    background = Color(0xFFD9ECFF),
+    background = Color(0xFFEEF7FF),
     onBackground = Ink,
-    surface = Cream,
+    surface = Color(0xFFC9E6FF),
     onSurface = Ink,
-    surfaceVariant = Color(0xFFEFE0D2),
+    surfaceVariant = Color(0xFFB5DBFA),
     onSurfaceVariant = Color(0xFF6B5272),
     outline = Color(0xFF7D6583),
-    outlineVariant = Color(0xFFCDB9C4),
+    outlineVariant = Color(0xFF9FC4E8),
     inverseSurface = Ink,
     inverseOnSurface = Cream,
     inversePrimary = Gold,
     scrim = Color(0xFF000000),
-    surfaceTint = Cream,
+    surfaceTint = Color(0xFFC9E6FF),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFFFFAEE),
-    surfaceContainer = Cream,
-    surfaceContainerHigh = Color(0xFFFCEFD4),
-    surfaceContainerHighest = Color(0xFFE9DACB),
+    surfaceContainerLow = Color(0xFFDCEFFF),
+    surfaceContainer = Color(0xFFC9E6FF),
+    surfaceContainerHigh = Color(0xFFBADFFF),
+    surfaceContainerHighest = Color(0xFFADD7FB),
 )
 
 private val DarkColor = darkColorScheme(
@@ -148,8 +148,8 @@ private val LightPixelColors = PixelColors(
     ping = Color(0xFF14704A),
     pingBad = Color(0xFFA51931),
     accentText = Color(0xFF0B5FB0),
-    divider = Color(0xFFCDB9C4),
-    page = Color(0xFFD9ECFF),
+    divider = Color(0xFF9FC4E8),
+    page = Color(0xFFEEF7FF),
 )
 
 private val DarkPixelColors = PixelColors(
