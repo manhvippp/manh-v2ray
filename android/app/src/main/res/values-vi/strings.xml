@@ -642,8 +642,8 @@
     <string name="tour_paste">{rocket} Chưa có máy chủ nào hả? Sao chép Link xong bấm nút này một cái là máy chủ nhảy vào liền!</string>
     <string name="tour_tabs_title">Các gói của bạn</string>
     <string name="tour_tabs">{box} Mỗi gói nằm ở một tab riêng. Bấm vào tab hoặc vuốt ngang để chuyển gói nha.</string>
-    <string name="tour_info_title">Dung lượng và hạn dùng</string>
-    <string name="tour_info">{gauge} Xem đã dùng bao nhiêu dung lượng và còn bao nhiêu ngày. Nhớ gia hạn sớm để không bị rớt mạng nha~</string>
+    <string name="tour_info_title">Trang web</string>
+    <string name="tour_info">Đây là trang web của gói đăng ký. Chạm vào để mở nha~</string>
     <string name="tour_server_title">Chọn máy chủ</string>
     <string name="tour_server">{pin} Chạm vào máy chủ bạn muốn dùng. Số ms là thời gian phản hồi, càng nhỏ thì càng nhanh {bolt}</string>
     <string name="tour_edit_title">Chia sẻ, sửa, xóa</string>

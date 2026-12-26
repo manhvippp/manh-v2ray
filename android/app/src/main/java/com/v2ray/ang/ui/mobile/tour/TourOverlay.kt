@@ -88,7 +88,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 private val Scrim = Color(0xBD060314)
-private val Gold = Color(0xFFFFD34D)
+private val Gold = Color(0xFFA6DAFF)
 private val Outline = Color(0xFF2A1830)
 
 /** Milliseconds per letter, and how long each one hops. */

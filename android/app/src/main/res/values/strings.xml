@@ -645,8 +645,8 @@
     <string name="tour_paste">{rocket} No servers yet? After copying the link, one tap here and they all jump in!</string>
     <string name="tour_tabs_title">Your plans</string>
     <string name="tour_tabs">{box} Every plan has its own tab. Tap one or swipe sideways to switch.</string>
-    <string name="tour_info_title">Data and expiry</string>
-    <string name="tour_info">{gauge} See how much data you have used and how many days are left. Renew in time so that you stay online~</string>
+    <string name="tour_info_title">Website</string>
+    <string name="tour_info">The website of your subscription is here. Tap it to open~</string>
     <string name="tour_server_title">Pick a server</string>
     <string name="tour_server">{pin} Tap a server to use it. The number in ms is its answer time: the smaller, the faster {bolt}</string>
     <string name="tour_edit_title">Share, edit, delete</string>

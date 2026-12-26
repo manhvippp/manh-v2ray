@@ -43,15 +43,15 @@ import kotlinx.coroutines.flow.asStateFlow
 // Palette of the pixel look: cream windows with plum ink by day, midnight blue windows by night.
 private val Ink = Color(0xFF3B2A4A)
 private val Cream = Color(0xFFFFF7E3)
-private val Gold = Color(0xFFFFD34D)
+private val Gold = Color(0xFFA6DAFF)
 private val Pink = Color(0xFFFF9CC2)
 private val Mint = Color(0xFF6FF0B4)
-private val OnAccent = Color(0xFF3B2310)
+private val OnAccent = Color(0xFF10233F)
 
 private val LightColor = lightColorScheme(
     primary = Color(0xFF8A3A66),
     onPrimary = Cream,
-    primaryContainer = Color(0xFFFFE9A8),
+    primaryContainer = Color(0xFFCDE6FF),
     onPrimaryContainer = OnAccent,
     secondary = Color(0xFFB4406F),
     onSecondary = Cream,
@@ -89,7 +89,7 @@ private val DarkColor = darkColorScheme(
     primary = Gold,
     onPrimary = OnAccent,
     primaryContainer = Color(0xFF4A4390),
-    onPrimaryContainer = Color(0xFFFFF1A8),
+    onPrimaryContainer = Color(0xFFCDE6FF),
     secondary = Pink,
     onSecondary = Color(0xFF4A1131),
     secondaryContainer = Color(0xFF6B2F59),
@@ -147,7 +147,7 @@ private val LightPixelColors = PixelColors(
     shine = Color(0x99FFFFFF),
     ping = Color(0xFF14704A),
     pingBad = Color(0xFFA51931),
-    accentText = Color(0xFF9A4F00),
+    accentText = Color(0xFF0B5FB0),
     divider = Color(0xFFCDB9C4),
     page = Color(0xFFD9ECFF),
 )
