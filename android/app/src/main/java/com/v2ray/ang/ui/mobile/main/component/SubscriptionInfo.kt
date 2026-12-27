@@ -119,7 +119,7 @@ private fun WebsiteRow(info: SubscriptionSummary) {
     ) {
         Icon(painterResource(R.drawable.ic_globe_24dp), stringResource(R.string.sub_panel_website), Modifier.size(20.dp), tint = Label)
         Text(
-            info.website.ifEmpty { stringResource(R.string.sub_panel_unknown) },
+            info.website.ifEmpty { "—" },
             style = MaterialTheme.typography.bodyMedium,
             color = if (open != null) Link else Soft,
             maxLines = 1,
