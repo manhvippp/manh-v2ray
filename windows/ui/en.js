@@ -19,13 +19,11 @@ const EN = {
  "Xoá": "Delete",
  "Xoá máy chủ này?": "Delete this server?",
  "Dán link máy chủ hoặc link đăng ký": "Paste server links or a subscription link",
- "Hỗ trợ vless, vmess, trojan, ss và link đăng ký https.": "Takes vless, vmess, trojan, ss and https subscription links.",
+ "Hỗ trợ vless, vmess, trojan, ss và link đăng ký.": "Takes vless, vmess, trojan, ss and subscription links.",
  "Đang tải…": "Loading…",
  "Đóng": "Close",
  "Không đọc được link này.": "This link cannot be read.",
  "Các máy chủ này đã có sẵn.": "These servers are already in the list.",
- "Link đăng ký phải bắt đầu bằng https://": "A subscription link has to begin with https://",
- "Link đăng ký này đã có sẵn.": "This subscription is already in the list.",
  "Link không có máy chủ nào app đọc được.": "The link has no server the app can read.",
  "Nội dung link quá lớn.": "The link's content is too large.",
  "Hãy thêm và chọn một máy chủ trước.": "Add and pick a server first.",
@@ -316,5 +314,4 @@ const EN = {
  "Avatar hiện ở góc tài khoản của bạn. Khi bạn lọt Top băng thông hoặc Top nạp tiền, mọi người xem BXH đều thấy avatar này.": "The avatar shows at your account. When you reach a top list, everyone who looks at it sees this avatar.",
  "⚠ Hệ thống AI Neko tự động quét ảnh và sẽ khoá tài khoản vĩnh viễn nếu bạn sử dụng ảnh 18+ hoặc ảnh có nội dung đồi trụy.": "⚠ Neko's AI checks pictures and locks the account for good if you use an 18+ or indecent picture.",
  "GHI CÔNG": "CREDITS",
- "Chia sẻ hotspot (shizzi)": "Hotspot sharing (shizzi)"
 };

@@ -3,10 +3,13 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
     env:
+      KEYSTORE: ${{ secrets.KEYSTORE }}
       NDK_VERSION: "30.0.16248370"
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +23,13 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
           echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      - name: Khoá ký
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+        run: |
+          [ -n "$KEYSTORE" ] || { echo "Chưa có KEYSTORE: vẫn build, không phát hành"; exit 0; }
+          mkdir -p ~/.android
+          echo "$KEYSTORE" | base64 -d > ~/.android/debug.keystore
       - name: Core
         run: TARGETS=android/arm64,android/arm bash scripts/build-core.sh
       - name: Tunnel
@@ -32,3 +42,13 @@ jobs:
           name: MANH_V2RAY-apk
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+      - name: Phát hành
+        if: env.KEYSTORE != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep -oP 'versionName = "\K[^"]+' android/app/build.gradle.kts)
+          if gh release view "v$VER" >/dev/null 2>&1; then echo "v$VER đã phát hành, bỏ qua"; exit 0; fi
+          mkdir out
+          for f in android/app/build/outputs/apk/debug/*.apk; do cp "$f" "out/Android_$(basename "$f")"; done
+          gh release create "v$VER" out/*.apk --target "$GITHUB_SHA" -t "MANH V2RAY $VER" -F CAPNHAT.md

@@ -5,6 +5,7 @@ import android.text.TextUtils
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.v2ray.ang.AppConfig
+import com.v2ray.ang.R
 import com.v2ray.ang.dto.ConfigResult
 import com.v2ray.ang.dto.CoreConfigContext
 import com.v2ray.ang.dto.V2rayConfig
@@ -16,13 +17,18 @@ import com.v2ray.ang.enums.CoreResolvedType
 import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.enums.NetworkType
 import com.v2ray.ang.extension.isNotNullEmpty
+import com.v2ray.ang.handler.AppLocaleManager
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.SettingsManager
+import com.v2ray.ang.handler.Terms
 import com.v2ray.ang.util.HttpUtil
 import com.v2ray.ang.util.JsonUtil
 import com.v2ray.ang.util.LogUtil
 import com.v2ray.ang.util.PackageUidResolver
+import com.v2ray.ang.util.PlainDns
 import com.v2ray.ang.util.Utils
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 
 object CoreConfigManager {
     private var initConfigCache: String? = null
@@ -41,6 +47,9 @@ object CoreConfigManager {
                     guid = guid,
                     errorMessage = "Failed to build config context"
                 )
+            if (needsTerms(configContext)) {
+                return ConfigResult(status = false, guid = guid, errorMessage = AppLocaleManager.localizedContext(context).getString(R.string.terms_needed))
+            }
             if (configContext.isCustom) {
                 return buildV2rayCustomConfig(configContext)
             }
@@ -53,6 +62,17 @@ object CoreConfigManager {
                 errorMessage = "Failed to get V2ray config: ${e.message ?: e.javaClass.simpleName}"
             )
         }
+    }
+
+    /** Whether the user refused the terms and this server, or one it uses, is covered by them. */
+    fun needsTerms(context: Context, guid: String): Boolean =
+        Terms.isRefused && CoreConfigContextBuilder.build(context, guid)?.let(::needsTerms) == true
+
+    private fun needsTerms(configContext: CoreConfigContext): Boolean {
+        if (!Terms.isRefused) return false
+        if (configContext.isCustom) return Terms.coversText(MmkvManager.decodeServerRaw(configContext.guid).orEmpty())
+        val autoSpoof = MmkvManager.decodeSettingsBool(AppConfig.PREF_AUTO_SPOOF_SNI, false)
+        return configContext.resolvedOutbounds.any { outbound -> outbound.resolvedEntries.any { Terms.covers(it.profile, autoSpoof) } }
     }
 
     /**
@@ -173,7 +193,7 @@ object CoreConfigManager {
         val primaryResolvedOutbound = configContext.resolvedOutbounds.first()
 
         val v2rayConfig = initV2rayConfig(configContext)
-        v2rayConfig.log.loglevel = MmkvManager.decodeSettingsString(AppConfig.PREF_LOGLEVEL) ?: "warning"
+        v2rayConfig.log.loglevel = MmkvManager.decodeSettingsString(AppConfig.PREF_LOGLEVEL, AppConfig.DEFAULT_LOGLEVEL)
         v2rayConfig.remarks = primaryResolvedOutbound.entry.profile.remarks
 
         configureInbounds(v2rayConfig)
@@ -455,8 +475,9 @@ object CoreConfigManager {
      * Trim runtime sections that are not needed for latency testing.
      */
     private fun postProcessForSpeedtest(v2rayConfig: V2rayConfig) {
-        // The list shows how a tested server answered; in the log it looked like a fault of the connection.
-        if (v2rayConfig.log.loglevel !in listOf("debug", "info")) v2rayConfig.log.loglevel = "none"
+        // The list shows how a tested server answered. In the log it looked like a fault of the connection, and hundreds of
+        // servers would push the lines of the connection out.
+        v2rayConfig.log.loglevel = "none"
         v2rayConfig.inbounds.clear()
         v2rayConfig.routing.rules.clear()
         // Only the addresses of the servers themselves, which were just looked up.
@@ -770,23 +791,29 @@ object CoreConfigManager {
      * "Private DNS" of the phone speaks TLS on port 853. It goes through the proxy whatever the routing rules
      * say: a rule that blocks or bypasses it leaves the phone without any name, and Android then calls the
      * VPN a network without internet.
+     *
+     * Without a provider ("Automatic") Android only tries whether the VPN's own name servers speak it. Then
+     * every name of the phone hangs on one more connection through the server, and all stop when it breaks.
+     * Refused at once, Android asks on port 53, which the core answers itself.
      */
     internal fun configurePrivateDns(
         v2rayConfig: V2rayConfig,
         balancerTag: String?,
         enabled: Boolean = MmkvManager.decodeSettingsBool(AppConfig.PREF_PRIVATE_DNS, true),
+        ownServers: List<String> = if (PlainDns.hasProvider()) emptyList() else SettingsManager.getVpnDnsServers(),
     ) {
         if (!enabled) return
-        v2rayConfig.routing.rules.add(
-            0,
-            V2rayConfig.RoutingBean.RulesBean(
-                inboundTag = v2rayConfig.inbounds.mapTo(ArrayList()) { it.tag },
-                network = "tcp",
-                port = "853",
-                outboundTag = AppConfig.TAG_PROXY.takeIf { balancerTag == null },
-                balancerTag = balancerTag,
-            )
+        val rule = V2rayConfig.RoutingBean.RulesBean(
+            inboundTag = v2rayConfig.inbounds.mapTo(ArrayList()) { it.tag },
+            network = "tcp",
+            port = "853",
+            outboundTag = AppConfig.TAG_PROXY.takeIf { balancerTag == null },
+            balancerTag = balancerTag,
         )
+        v2rayConfig.routing.rules.add(0, rule)
+        if (ownServers.isNotEmpty()) {
+            v2rayConfig.routing.rules.add(0, rule.copy(ip = ArrayList(ownServers), outboundTag = AppConfig.TAG_BLOCKED, balancerTag = null))
+        }
     }
 
     /** Has the core count the traffic, for the speed in the app and for the connection guard. */
@@ -1170,7 +1197,38 @@ object CoreConfigManager {
     //region outbound related functions
 
 
-    private val lastResolvedIps = java.util.concurrent.ConcurrentHashMap<String, List<String>>()
+    /** Which address of a server comes first. The guard moves it on when the tunnel is dead. */
+    @Volatile
+    var serverTurn = 0
+
+    private const val LAST_IPS_MAX = 100
+    private const val LOOKUP_WHEN_KNOWN_MS = 3_000L
+
+    /**
+     * The addresses of [domain]. A network that just came back may not answer DNS yet, and "Private DNS" may
+     * wait long for a provider out of reach: then the ones from last time do.
+     */
+    private fun serverIps(domain: String, preferIpv6: Boolean): List<String>? {
+        // One line for each domain: its name and its addresses.
+        val known = MmkvManager.decodeSettingsString(AppConfig.PREF_LAST_SERVER_IPS).orEmpty().lines().filter { it.isNotBlank() }
+        val last = known.find { it.substringBefore(' ') == domain }?.split(' ')?.drop(1)
+        val now = if (last == null) HttpUtil.resolveHostToIP(domain, preferIpv6) else runCatching {
+            CompletableFuture.supplyAsync { HttpUtil.resolveHostToIP(domain, preferIpv6) }.get(LOOKUP_WHEN_KNOWN_MS, TimeUnit.MILLISECONDS)
+        }.getOrNull()
+        if (now.isNullOrEmpty()) return last
+        if (now != last) {
+            val lines = known.filter { it.substringBefore(' ') != domain } + "$domain ${now.joinToString(" ")}"
+            MmkvManager.encodeSettings(AppConfig.PREF_LAST_SERVER_IPS, lines.takeLast(LAST_IPS_MAX).joinToString("\n"))
+        }
+        return now
+    }
+
+    /** Puts another address first, among those of the kind that is preferred. */
+    internal fun turned(ips: List<String>, turn: Int): List<String> {
+        val (first, rest) = ips.partition { (':' in it) == (':' in ips.first()) }
+        val by = turn.mod(first.size.coerceAtLeast(1))
+        return first.drop(by) + first.take(by) + rest
+    }
 
     /**
      * Resolve outbound domains to IPs and write resolved hosts to DNS map.
@@ -1201,10 +1259,7 @@ object CoreConfigManager {
             }
 
             if (Utils.isPureIpAddress(domain)) continue
-            // A network that just came back may not answer DNS yet: the last address beats none.
-            val resolvedIps = HttpUtil.resolveHostToIP(domain, preferIpv6)
-                ?.also { if (it.isNotEmpty()) lastResolvedIps[domain] = it }
-                ?: lastResolvedIps[domain]
+            val resolvedIps = serverIps(domain, preferIpv6)?.let { turned(it, serverTurn) }
             if (resolvedIps.isNullOrEmpty()) {
                 continue
             }

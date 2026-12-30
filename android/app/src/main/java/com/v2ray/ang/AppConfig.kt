@@ -30,9 +30,17 @@ object AppConfig {
     const val PREF_KEEP_ALIVE = "pref_keep_alive"
     const val PREF_NETWORK_BOOST = "pref_network_boost"
     const val PREF_PRIVATE_DNS = "pref_private_dns"
+    const val PREF_TERMS = "pref_terms"
+    const val PREF_SETUP_DONE = "pref_setup_done"
+    const val PREF_COUNTRY = "pref_country"
+    const val PREF_FONT = "pref_font"
+    const val PREF_TEXT_SIZE = "pref_text_size"
+    const val PREF_RESOURCES_CHECKED = "pref_resources_checked"
+    const val PREF_ACCOUNT_BACKUP = "pref_account_backup"
     const val PREF_AUTO_CONNECT = "pref_auto_connect_mobile"
     const val PREF_MUX_SERVERS = "pref_mux_servers"
     const val PREF_UPDATE_LATER = "pref_update_later"
+    const val PREF_LAST_SERVER_IPS = "pref_last_server_ips"
     const val PREF_SOUND_EFFECTS = "pref_sound_effects"
     const val PREF_BACKGROUND_FILE = "pref_background_file"
     const val PREF_BACKGROUND_DIM = "pref_background_dim"
@@ -164,6 +172,9 @@ object AppConfig {
      * "v2rayNG/x.y.z", so this keeps the upstream name and version instead of this app's own.
      */
     const val SUBSCRIPTION_USER_AGENT = "v2rayNG/2.4.8"
+
+    /** The ones after the first are asked for when it brings no servers. */
+    val SUBSCRIPTION_USER_AGENTS = listOf(SUBSCRIPTION_USER_AGENT, "v2rayN/7.16", "Shadowrocket/2615")
     const val DELAY_TEST_URL = "https://www.gstatic.com/generate_204"
     const val DELAY_TEST_URL2 = "https://www.google.com/generate_204"
     const val OBSERVATORY_LEAST_PING_INTERVAL = "3m"
@@ -216,12 +227,13 @@ object AppConfig {
     const val DEFAULT_SUBSCRIPTION_NAME = "New Sub :3"
     const val LEGACY_SUBSCRIPTION_NAME = "import sub"
     const val NEKO_WEBSITE_URL = "https://nekovpn.org"
-    const val NEKO_RELEASES_URL = "https://github.com/KevinSamaVn/neko_v2ray/releases/latest"
-    const val NEKO_RELEASE_API = "https://api.github.com/repos/KevinSamaVn/neko_v2ray/releases/latest"
+    const val NEKO_RELEASES_URL = "https://github.com/manhvippp/manh-v2ray/releases/latest"
+    const val NEKO_RELEASE_API = "https://api.github.com/repos/manhvippp/manh-v2ray/releases/latest"
     const val DEFAULT_DYNAMIC_COLOR = false
     const val DEFAULT_OUTBOUND_DOMAIN_RESOLVE_METHOD = "1"
     const val DEFAULT_VPN_BYPASS_LAN = "1"
     const val DEFAULT_HEV_TUNNEL_LOGLEVEL = "warn"
+    const val DEFAULT_LOGLEVEL = "debug"
     const val DEFAULT_MUX_XUDP_CONCURRENCY = "8"
 
     /** Message constants for communication. */

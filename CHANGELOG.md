@@ -2,6 +2,64 @@
 
 Các thay đổi đáng chú ý của Neko v2ray, bản mới nhất ở trên.
 
+## 1.0.10 - 2026-12-28
+
+### Android và Windows
+
+- **Spoof SNI (Decoy222)** nhận các cải tiến mới từ Magic V2ray: chia nhỏ gói mở đầu để tên máy chủ thật không nằm trọn
+  trong một gói, và cách gửi lại khi mất gói. Các phần riêng của Neko được giữ: nhân Linux cũ, nhiều kiểu gói giả, tự đo
+  đường đi.
+- TTL đặt sẵn không hợp với mạng đang dùng thì app tự chuyển sang TTL đo được, thay vì hỏng mãi. Nhắm vào lỗi Spoof SNI
+  trên 4G Viettel.
+- Kết nối đã đóng một chiều được bỏ sau 1 giây.
+- Nhật ký mặc định ở mức Debug. UUID và link đăng ký được che trong nhật ký, nên gửi cho người khác không lộ gói.
+- Ghi công: Husky (Spoof SNI, Magic V2ray), carlelieser (Hotspot, Shizzi), 2dust (Xray Core, V2rayNG), 40hara (Artist).
+
+### Android
+
+- **Tùy biến khi mở app lần đầu**: ngôn ngữ, quốc gia, các quyền chạy nền, hình nền, màu chủ đề, font và cỡ chữ, có hình
+  minh họa. Mở lại trong Cài đặt.
+- **Chính sách và điều khoản**: đọc hết mới chọn được. Không đồng ý thì Spoof SNI và cấu hình có địa chỉ TikTok, VNPT,
+  Speedtest không bật được.
+- **Sao lưu theo tài khoản**: mỗi tài khoản giữ 2 bản, tự sao lưu mỗi 24 giờ, khôi phục hoặc xóa từng bản. Bản của máy khác
+  không tự bị thay. Cần cập nhật API trên web.
+- **Kiểm tra tài nguyên**: tìm tệp thiếu hoặc hỏng và bổ sung ngay trong app.
+- **Tự bật tắt VPN theo Wi-Fi và 4G** nhanh hơn: app theo dõi mạng liên tục, đo HTTP mọi cấu hình rồi chọn máy chủ trả lời
+  nhanh nhất.
+- **Thông báo có âm thanh riêng** khi app sắp tự kết nối, khi có lại Wi-Fi, và khi gói có máy chủ mới cần đồng bộ. Máy tắt
+  tiếng thông báo của app mới theo mặc định thì app tự phát. Thông báo tự biến mất sau 30 giây.
+- Màn hình chính: số phiên bản dưới tên app, khung điều khiển kính mờ, ô thời gian và lưu lượng bo góc theo màu chủ đề,
+  bảng dung lượng mờ dần khi cuộn và hiện lại bên trên danh sách, không đẩy cấu hình nào.
+- Chạm vào khung dung lượng hoặc khung trạng thái không còn chọn nhầm cấu hình nằm phía sau.
+- Có Wi-Fi đúng lúc VPN đang đổi mạng thì VPN vẫn được tự tắt.
+- Chặn hai lỗi có thể làm văng app trên Android 7 và 8.
+- Máy tự tắt tiến trình VPN thì màn hình chính báo đúng là đã ngắt, không còn kẹt ở "Đã kết nối".
+- App cho biết máy dùng nhân Linux nào và kiểu Decoy222 nào hợp với nó.
+- Màn hình chính không còn vẽ liên tục khi có một gói trống bên cạnh, đỡ tốn pin và mượt hơn.
+
+## 1.0.9 - 2026-12-27
+
+### Android và Windows
+
+- **Nhập link đăng ký** từ nhiều trang web hơn: link `http://`, link nằm giữa câu chữ, link dành cho app khác
+  (`clash://`, `hiddify://`, `sing-box://`, `sub://`...), tên gói có ký tự lạ. Dán link đã có thì gói được cập nhật thay vì
+  báo lỗi. Trang web từ chối hoặc trả về định dạng khác thì app hỏi lại dưới tên v2rayN và Shadowrocket.
+
+### Android
+
+- Nhập link thất bại thì app nói rõ lý do: trang web từ chối, không kết nối được, hay không có máy chủ nào.
+- **Mạng di động hay chập chờn** (như Vinaphone): nối lại nhanh hơn sau khi mất sóng, nhớ địa chỉ máy chủ lần trước khi
+  chưa tra được tên miền, đổi sang địa chỉ khác của máy chủ khi địa chỉ đang dùng không trả lời, và không khởi động lại
+  lõi khi vẫn còn dữ liệu về.
+- **DNS riêng tư**: ở chế độ Tự động, tên miền do lõi trả lời trực tiếp thay vì dồn vào một kết nối riêng dễ đứt. Khi có
+  nhà cung cấp riêng, app hỏi mọi máy chủ DNS của mạng cùng lúc và hỏi lại nếu mất gói. Đổi cài đặt này khi đang bật VPN
+  cũng được nhận ngay.
+- **Spoof SNI trên máy có nhân Linux dưới 4.17**: nhân cũ sao chép dữ liệu nên cách làm trước đây hỏng kết nối. App tự nhận
+  ra và dùng cách khác, không cần root.
+- Bỏ quyền cài ứng dụng, có thể là lý do một số máy Android 17 chặn bản 1.0.8. Nút "Cập nhật ngay" tải file bằng trình duyệt.
+- Nhật ký trống khi mới mở app, chỉ ghi từ lúc bật VPN.
+- Nút "Tải Shizuku" mở được trang tải.
+
 ## 1.0.8 - 2026-12-26
 
 ### Android và Windows

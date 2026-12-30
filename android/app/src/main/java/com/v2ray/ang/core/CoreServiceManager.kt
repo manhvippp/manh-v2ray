@@ -59,7 +59,7 @@ object CoreServiceManager {
     private const val STOP_WAIT_MS = 4_000L
     private const val RELOAD_ATTEMPTS = 3
     private const val RELOAD_RETRY_MS = 1_000L
-    private const val PROBE_TIMEOUT_MS = 6_000L
+    private const val PROBE_TIMEOUT_MS = 5_000L
 
     private val coreController: CoreController = CoreNativeManager.newCoreController(CoreCallback())
     private val mMsgReceive = ReceiveMessageHandler()
@@ -120,6 +120,9 @@ object CoreServiceManager {
      */
     fun isRunning() = coreController.isRunning
 
+    /** Also while the core is loaded anew, as it is whenever the network changes. */
+    fun isOn() = wanted || isRunning()
+
     /**
      * Gets the name of the currently running server.
      * @return The name of the running server.
@@ -145,6 +148,7 @@ object CoreServiceManager {
             LogUtil.e(AppConfig.TAG, "StartCore-Manager: Service is null")
             return false
         }
+        LogBook.begin(service)
 
         try {
             doStartCoreLoop(service, vpnInterface)
@@ -186,7 +190,6 @@ object CoreServiceManager {
     private fun prepareCore(service: Service, guid: String): Prepared {
         val config = MmkvManager.decodeServerConfig(guid) ?: error("Failed to decode server config")
         val result = CoreConfigManager.getV2rayConfig(service, guid)
-        LogUtil.d(AppConfig.TAG, result.content)
         if (!result.status) {
             error(result.errorMessage.ifBlank { "Failed to get V2Ray config" })
         }
@@ -367,6 +370,8 @@ object CoreServiceManager {
 
         override fun recover() {
             LogUtil.w(AppConfig.TAG, "StartCore-Manager: No answer through the tunnel, starting the core again")
+            // A mobile network may reach one address of the server and lose another.
+            CoreConfigManager.serverTurn++
             reloadCore()
         }
     }
@@ -654,7 +659,7 @@ object CoreServiceManager {
             val serviceControl = serviceControl?.get() ?: return
             when (intent?.getIntExtra("key", 0)) {
                 AppConfig.MSG_REGISTER_CLIENT -> {
-                    if (isRunning() || wanted) {
+                    if (isOn()) {
                         MessageHelper.sendMsg2UI(serviceControl.getService(), AppConfig.MSG_STATE_RUNNING, "")
                         if (troubled) MessageHelper.sendMsg2UI(serviceControl.getService(), AppConfig.MSG_STATE_RECONNECTING, "")
                     } else {

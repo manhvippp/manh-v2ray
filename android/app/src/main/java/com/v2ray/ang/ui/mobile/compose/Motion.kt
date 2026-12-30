@@ -74,7 +74,7 @@ fun InteractionSource.pressAmount(): State<Float> {
 
 /** Rows drop in one after the other when their screen opens. Runs once, not again while scrolling. */
 fun Modifier.dropIn(index: Int, enabled: Boolean = true): Modifier = composed {
-    var done by rememberSaveable { mutableStateOf(!enabled) }
+    var done by rememberSaveable { mutableStateOf(!enabled || lowEnd) }
     if (done) return@composed Modifier
     val shown = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
@@ -120,6 +120,7 @@ fun Foldable(expanded: Boolean, content: @Composable () -> Unit) {
  * twinkling pixels. All of it is drawn, so that nothing is measured or composed again while it moves.
  */
 fun Modifier.floating(): Modifier = composed {
+    if (lowEnd) return@composed Modifier
     val time = rememberInfiniteTransition(label = "float").animateFloat(0f, 1f, infiniteRepeatable(tween(3600, easing = LinearEasing)), label = "float")
     val shadow = LocalPixelColors.current.ink
     drawBehind {
@@ -149,7 +150,7 @@ fun Modifier.floating(): Modifier = composed {
 fun spriteFrame(vararg frameMillis: Long): Int {
     var frame by remember { mutableStateOf(0) }
     LaunchedEffect(frameMillis.size) {
-        while (true) {
+        while (!lowEnd) {
             delay(frameMillis[frame])
             frame = (frame + 1) % frameMillis.size
         }
@@ -172,6 +173,7 @@ fun Modifier.sparks(trigger: Boolean): Modifier = composed {
 
 /** Throws them each time [times] changes; 0 is rest. */
 fun Modifier.sparks(times: Int): Modifier = composed {
+    if (lowEnd) return@composed Modifier
     val burst = remember { Animatable(1f) }
     LaunchedEffect(times) {
         if (times == 0) return@LaunchedEffect

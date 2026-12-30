@@ -1,5 +1,6 @@
 package com.v2ray.ang.vm
 
+import com.v2ray.ang.dto.ImportResult
 import android.app.Application
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -224,6 +225,7 @@ class MainViewModel(
     private val pendingTestResults = linkedMapOf<String, Long>()
 
     private val speedMeter = SpeedMeter()
+    private var unanswered = 0
     private val testRequests = MainTestRequests()
     private var bulkTestJob: Job? = null
 
@@ -254,6 +256,8 @@ class MainViewModel(
                 SoundFx.play(SoundFx.Sound.Connect)
                 toastSuccess(R.string.toast_services_success)
                 updateRunningState(true)
+                // Mobile data came and the fastest server was picked, or another screen picked one.
+                refreshSelectedGuid()
             }
 
             is MainServiceEvent.StateStartFailure -> {
@@ -277,6 +281,7 @@ class MainViewModel(
             }
 
             is MainServiceEvent.Traffic -> {
+                unanswered = 0
                 val speed = speedMeter.update(event.timeMs, event.up, event.down)
                 if (uiState.value.isRunning) _uiState.update { it.copy(speed = speed ?: it.speed, connectedAt = event.connectedAt) }
             }
@@ -706,7 +711,7 @@ class MainViewModel(
         launchLoading {
             withContext(ioDispatcher) {
                 try {
-                    val (count, countSub) = importBatchConfigFromText(
+                    val (count, countSub, update) = importBatchConfigFromText(
                         configText, uiState.value.selectedGroupId, true
                     )
                     when {
@@ -715,8 +720,13 @@ class MainViewModel(
                             setupGroupTab(forceRefresh = true)
                         }
 
-                        countSub > 0 -> setupGroupTab(forceRefresh = true)
-                        else -> toastError(R.string.toast_failure)
+                        countSub > 0 -> {
+                            update.failure?.let { toastError(getString(it.kind.text, it.code)) }
+                                ?: toast(getString(R.string.title_import_config_count, update.configCount))
+                            setupGroupTab(forceRefresh = true)
+                        }
+
+                        else -> toastError(R.string.import_nothing_found)
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -1072,8 +1082,17 @@ class MainViewModel(
     /** Keeps the speed on the screen up to date for as long as the caller runs. */
     suspend fun watchSpeed() {
         speedMeter.reset()
+        unanswered = 0
         while (true) {
-            if (uiState.value.isRunning) MessageHelper.sendMsg2Service(app, AppConfig.MSG_QUERY_TRAFFIC, "")
+            if (uiState.value.isRunning) {
+                MessageHelper.sendMsg2Service(app, AppConfig.MSG_QUERY_TRAFFIC, "")
+                if (++unanswered > SILENT_AFTER) {
+                    // Android ended the VPN's process, which could not say so. If it lives after all, it answers this.
+                    unanswered = 0
+                    updateRunningState(false)
+                    MessageHelper.sendMsg2Service(app, AppConfig.MSG_REGISTER_CLIENT, "")
+                }
+            }
             delay(SPEED_INTERVAL_MS)
         }
     }
@@ -1238,7 +1257,7 @@ class MainViewModel(
         server: String?,
         subscriptionId: String,
         updateUI: Boolean
-    ): Pair<Int, Int> = AngConfigManager.importBatchConfig(server, subscriptionId, updateUI)
+    ): ImportResult = AngConfigManager.importBatchConfig(server, subscriptionId, updateUI)
 
 
     private fun shareNonCustomConfigsToClipboard(guids: List<String>): Int =
@@ -1282,5 +1301,6 @@ class MainViewModel(
         const val SEARCH_QUERY_KEY = "main_search_query"
         const val TEST_RESULT_FLUSH_INTERVAL_MS = 500L
         const val SPEED_INTERVAL_MS = 1000L
+        private const val SILENT_AFTER = 8
     }
 }

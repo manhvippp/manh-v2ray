@@ -1,5 +1,6 @@
 package com.v2ray.ang.handler
 
+import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import android.os.SystemClock
@@ -7,9 +8,15 @@ import androidx.annotation.StringRes
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.BuildConfig
 import com.v2ray.ang.R
+import com.v2ray.ang.service.CoreProxyOnlyService
+import com.v2ray.ang.service.CoreRootService
+import com.v2ray.ang.service.CoreVpnService
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /** What went wrong, in words a user understands, and what to do about it. The first match counts. */
 enum class LogCause(@StringRes val title: Int, @StringRes val fix: Int, pattern: String) {
@@ -63,10 +70,41 @@ object LogBook {
     private val THROWN = Regex("""^(?:[A-Za-z_]\w*\.)+[\w$]+(?:: .*)?$""")
     private val CHANGING = Regex("""\[?[0-9a-fA-F]{0,4}(?::[0-9a-fA-F]{0,4}){3,}]?|\b[\w-]+(?:\.[\w-]+)+\b|0x[0-9a-fA-F]+|\d+""")
 
+    /** Whoever has the UUID or the link has the plan, and people send their log to others. */
+    private val SECRET = Regex("""\b([0-9a-fA-F]{8})-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b|(/sub/)[\w-]{8,}""")
+
     @Volatile
     private var collectedAt = 0L
 
     private fun file(context: Context) = File(context.filesDir, "errors.log")
+
+    /** Holds when the first connection since the app was opened began. Only what came later is shown. */
+    private fun since(context: Context) = File(context.filesDir, "log-since")
+
+    @Volatile
+    private var opened = false
+
+    /** The log starts empty with the app, unless a connection is running. Only the first call in a process counts. */
+    @Synchronized
+    fun open(context: Context) {
+        if (opened) return
+        opened = true
+        if (isConnected(context)) return
+        since(context).delete()
+        runCatching { clear(context) }
+    }
+
+    /** Call it when a connection starts. */
+    fun begin(context: Context) {
+        val file = since(context)
+        if (!file.exists()) runCatching { file.writeText(SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date())) }
+    }
+
+    // The service lives in another process. For the app's own services this still answers.
+    @Suppress("DEPRECATION")
+    private fun isConnected(context: Context) = context.getSystemService(ActivityManager::class.java)
+        .getRunningServices(Int.MAX_VALUE)
+        .any { it.service.className in setOf(CoreVpnService::class.java.name, CoreProxyOnlyService::class.java.name, CoreRootService::class.java.name) }
 
     /** The raw lines of the system log, oldest first. */
     @Throws(IOException::class)
@@ -84,9 +122,11 @@ object LogBook {
 
     /** Everything there is to show, newest first: the saved errors and what the system still has. */
     fun read(context: Context): List<LogMessage> {
+        open(context)
+        val since = since(context).takeIf { it.exists() }?.readText() ?: return emptyList()
         val system = parse(readSystem())
         runCatching { save(file(context), system) }
-        return merge(parse(saved(context)), system)
+        return merge(parse(saved(context)), system).filter { it.time >= since }
     }
 
     fun clear(context: Context) {
@@ -124,7 +164,8 @@ object LogBook {
     /** Puts the lines of one message together. Lines before the first header are left out. */
     fun parse(lines: List<String>): List<LogMessage> {
         val messages = ArrayList<LogMessage>()
-        for (line in lines) {
+        for (whole in lines) {
+            val line = SECRET.replace(whole, "$1$2…")
             val match = HEADER.find(line) ?: continue
             val (time, level, tag, body) = match.destructured
             val before = messages.lastOrNull()
