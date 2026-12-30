@@ -1,2 +1,1 @@
 - Tính năng mới của bản 1.0.10
-- Giảm lag cho máy 32-bit

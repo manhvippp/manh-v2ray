@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toIntSize
 
 /** Android 12 brought the blur. Older phones get a plain see-through panel. */
-val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !lowEnd
+val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 /** The user's picture as drawn behind all screens, for what looks through it. */
 val LocalPictureLayer = compositionLocalOf<GraphicsLayer?> { null }

@@ -487,20 +487,17 @@ private fun ServerListItem(
                         .weight(1f)
                         .padding(vertical = 4.dp)
                         // One line whatever the length; a name that does not fit scrolls past.
-                        .then(
-                            if (com.v2ray.ang.ui.mobile.compose.lowEnd) Modifier else Modifier.basicMarquee(
+                        .basicMarquee(
                             iterations = Int.MAX_VALUE,
                             repeatDelayMillis = 1500,
                             initialDelayMillis = 1500,
                             spacing = MarqueeSpacing(40.dp),
                             velocity = 34.dp
-                        )
                         ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = if (isSelected) scheme.onPrimaryContainer else scheme.onSurface,
                     maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis
+                    softWrap = false
                 )
                 if (row.testDelayMillis != 0L) DelayTag(row.testDelayMillis, Modifier.padding(horizontal = 6.dp))
             }

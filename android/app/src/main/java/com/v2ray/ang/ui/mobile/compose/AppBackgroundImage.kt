@@ -25,8 +25,7 @@ private fun imageLoader(): ImageLoader {
     return remember {
         loader ?: ImageLoader.Builder(context)
             .components {
-                // Weak phones keep the first frame only.
-                if (!lowEnd) add(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) AnimatedImageDecoder.Factory() else GifDecoder.Factory())
+                add(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) AnimatedImageDecoder.Factory() else GifDecoder.Factory())
             }
             .build()
             .also { loader = it }
