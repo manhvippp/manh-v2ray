@@ -1,2 +1,1 @@
-- Tính năng mới của bản 1.0.10
-- Chạm vào màn hình hiện mèo 😺
+- Ảnh mèo Tết mới
